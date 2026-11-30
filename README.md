@@ -84,6 +84,10 @@
 >   - **«Una vez por taller» sin vencimiento:** Uso de IA borra lo de más de 400 días; ahora también cuenta que el taller ya tenga su resumen o sus definiciones con IA, así que no se vuelven a generar.
 >   - **Entregable sin ediciones perdidas:** las definiciones de la IA se guardan sobre lo último guardado (`ws_deliverable_ai_merge`) y lo que completa quien facilita, un elemento a la vez y con el mismo candado (`ws_deliverable_patch`). Antes, lo editado mientras la IA escribía (por ejemplo, en otra pestaña) se perdía.
 >   - Las pruebas de la base ya no salen «OK» con resultados de una corrida anterior ni con errores de SQL fuera de las pruebas.
+> - **v2.11.1b · Celular del participante (30 nov):** a quienes participan desde el celular les costaba encontrar el botón para terminar.
+>   - La barra de acciones de abajo ahora es una superficie sólida, con su línea y su sombra: lo que pasa por detrás al deslizar ya no se transparenta entre los botones (Check-in, tarjetas, Validación e Ideas).
+>   - Al escribir tarjetas, la barra lleva una sola acción, **«No tengo más por ahora»**, como botón principal (antes era un texto gris debajo de «Publicar tarjeta»). «Publicar tarjeta» va al final del formulario, igual que «Publicar idea», y los dos se ven apagados hasta que hay algo que publicar.
+>   - Tablet y computadora no cambian. Sin cambios en Supabase: solo se suben `app/index.html` y `app/sw.js`. Prueba nueva: `pruebas/navegador/celular211b.js`.
 > - Para publicar, en este orden: (1) corre `migracion-v2-11-1-ia-y-entregable.sql` en Supabase → SQL Editor (al final sale `funciones = 4 · version = 2.11.1`); (2) despliega la función `suggest-workshop` con `supabase/functions/suggest-workshop/index.ts`; (3) sube `app/index.html` y `app/sw.js`. La `migracion-v2-11-cuenta-e-ia.sql` y la función `account` ya están publicadas desde el 5 nov. `setup.sql` (base nueva) ya va en la v2.11.1.
 > - Pruebas: `bash pruebas/correr.sh` corre todas (navegador y base de datos) en cualquier computadora; ver `pruebas/LEEME.md`.
 
