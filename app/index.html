@@ -3433,6 +3433,17 @@ html.dark .ptw-steps li.cur i{background:var(--primary);color:var(--on-primary)}
 .p-rail .p-cta .cta-hint{margin:0;text-align:center}
 .p-rail .dn.end{margin:0;box-shadow:none}
 .p-rail .pr-status .p-help{text-align:left}
+/* v2.11.1b · Celular (30 nov 2026): la barra de acciones de abajo es una superficie sólida, con su línea y su sombra: lo que
+   pasa por detrás al deslizar ya no se transparenta entre los botones. «Publicar» (tarjeta o idea) va al final del
+   formulario, a todo el ancho, y se ve apagado hasta que hay algo que publicar. */
+@media (max-width:899px){
+  .p-shell:not(.lg):not(.pw)>.p-cta{max-width:none;pointer-events:auto;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 28px rgb(var(--sh) / .07);
+    padding:.75rem max(var(--gutter,1rem), calc((100% - 30.5rem) / 2)) calc(.75rem + env(safe-area-inset-bottom))}
+}@media (max-width:1011px){:where(html[data-ts="l"]) .p-shell:not(.lg):not(.pw)>.p-cta{max-width:none;pointer-events:auto;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 28px rgb(var(--sh) / .07);
+    padding:.75rem max(var(--gutter,1rem), calc((100% - 30.5rem) / 2)) calc(.75rem + env(safe-area-inset-bottom))}}@media (max-width:1124px){:where(html[data-ts="xl"]) .p-shell:not(.lg):not(.pw)>.p-cta{max-width:none;pointer-events:auto;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 28px rgb(var(--sh) / .07);
+    padding:.75rem max(var(--gutter,1rem), calc((100% - 30.5rem) / 2)) calc(.75rem + env(safe-area-inset-bottom))}}
+.p-shell:not(.lg) .btn.btn-pub{width:100%;margin-left:0;padding:.875rem 1.125rem;font-size:1.03125rem}
+.p-shell:not(.lg) .btn.btn-pub+.cta-hint{margin-top:.5rem}
 /* Pantallas sin el armazón nuevo (portada «Soy participante», entrar con código): botón bajo el contenido */
 @media (min-width:900px){:where(html:not([data-ts])) .p-shell:not(.pw):not(.lg)>.p-cta{position:static;max-width:26rem;width:100%;margin:1.5rem auto 0;padding:0;background:none}:where(html:not([data-ts])) .p-shell:not(.pw):not(.lg){padding-bottom:3rem}}@media (min-width:1012px){:where(html[data-ts="l"]) .p-shell:not(.pw):not(.lg)>.p-cta{position:static;max-width:26rem;width:100%;margin:1.5rem auto 0;padding:0;background:none}:where(html[data-ts="l"]) .p-shell:not(.pw):not(.lg){padding-bottom:3rem}}@media (min-width:1125px){:where(html[data-ts="xl"]) .p-shell:not(.pw):not(.lg)>.p-cta{position:static;max-width:26rem;width:100%;margin:1.5rem auto 0;padding:0;background:none}:where(html[data-ts="xl"]) .p-shell:not(.pw):not(.lg){padding-bottom:3rem}}
 /* Portada de la actividad nueva: ventana centrada en tablet y computadora */
@@ -4918,7 +4929,7 @@ const APP = { prompt:null, installed:false,
 })();
 
 /* Aviso de versión nueva: si se publicó otra versión mientras la página está abierta, se ofrece recargar */
-const APP_BUILD="20261105221604";
+const APP_BUILD="20261130195802";
 (function watchVersion(){
   if(!/^https?:/.test(location.protocol) || APP_BUILD.startsWith("__")) return;
   let shown=false;
@@ -6760,7 +6771,9 @@ async function renderPains(){
   const catOr = () => andOr(cats.map(c=>_q(_tc(s,c))), _t("o"));
   const askHintT = dt? _t("Escribe tu dolor y elige la etapa") : cats.length? _t("Escribe tu tarjeta y elige {x}", {x:catOr()}) : _t("Escribe tu tarjeta"), askHint=esc(askHintT);
   /* v1.27 · Tablet y computadora: escribes a la izquierda (Enter publica) y ves tus tarjetas a la derecha;
-     «No tengo más por ahora» es la acción principal, en el carril o en la barra de abajo */
+     «No tengo más por ahora» es la acción principal, en el carril o en la barra de abajo
+     v2.11.1b · Celular: igual que en Ideas, «Publicar tarjeta» va al final del formulario y la barra fija de abajo lleva
+     una sola acción, la de terminar, como botón principal (antes era un texto gris bajo «Publicar» y se perdía) */
   if(pLarge()){
     const doneBtn = done?null:`<button class="btn btn-primary" id="painDone" ${P.myCards.length?"":"disabled"}>${_t("No tengo más por ahora")}</button><p class="cta-hint">${P.myCards.length?_t("Si luego recuerdas otra, todavía puedes agregarla."):_t("Publica al menos una tarjeta para terminar")}</p>`;
     $("#app").innerHTML = pShell({top:pTop(false,0,0,done?"listo":"curso"), cta:doneBtn,
@@ -6777,12 +6790,13 @@ async function renderPains(){
       <div id="mine">${renderMyCards()}</div>
       ${done||P.myCards.length?`<h2 class="sec-title">${_t("Otra tarjeta")}</h2>`:""}
       ${fields}
-    </div>
-    <div class="p-cta">
-      <button class="btn btn-primary" id="painGo" disabled>${_t("Publicar tarjeta")}</button>
+      <button class="btn btn-line btn-pub" id="painGo" disabled>${_t("Publicar tarjeta")}</button>
       <p class="cta-hint" id="painHint">${askHint}</p>
-      ${done?"":`<button class="btn btn-ghost" id="painDone" ${P.myCards.length?"":"disabled"}>${_t("No tengo más por ahora")}</button>${P.myCards.length?"":'<p class="cta-hint">'+_t("Publica al menos una tarjeta para terminar")+'</p>'}`}
     </div>
+    ${done?"":`<div class="p-cta">
+      <button class="btn btn-primary" id="painDone" ${P.myCards.length?"":"disabled"}>${_t("No tengo más por ahora")}</button>
+      <p class="cta-hint">${P.myCards.length?_t("Si luego recuerdas otra, todavía puedes agregarla."):_t("Publica al menos una tarjeta para terminar")}</p>
+    </div>`}
   </div>`;
   }
   armBanner(); bindDraft($("#f-pain"),"pains");
@@ -7109,7 +7123,7 @@ async function renderIdeas(){
       <div class="reto" id="retoCard"></div>
       <div class="field"><label for="f-idea" id="f-idea-l">${I.lbl(T[P.ideas.reto])}</label>
         <textarea id="f-idea" class="input" maxlength="240" placeholder="${esc(I.ph)}"></textarea></div>
-      <button class="btn btn-line" id="ideaGo" disabled>${I.pub}</button>
+      <button class="btn btn-line btn-pub" id="ideaGo" disabled>${I.pub}</button>
       <div id="ideaList" style="margin-top:1.125rem"></div>
     </div>
     ${done?"":`<div class="p-cta"><button class="btn btn-primary" id="ideasDoneBtn">${I.doneBtn}</button><p class="cta-hint">${I.saved}</p></div>`}
