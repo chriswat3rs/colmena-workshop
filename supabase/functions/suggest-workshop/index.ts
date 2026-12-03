@@ -66,7 +66,7 @@ async function callRpc(sb: any, fn: string, retries: number, req: string, args?:
   return out;
 }
 
-const SYSTEM = `Eres el asistente de Colmena (Quality & Knowledge, CDMX). Diseñas talleres de design thinking en vivo: los participantes, desde su celular, publican dolores por etapa del proceso, votan, califican quick wins y reglas del nuevo flujo, estiman cuánto tarda cada etapa y proponen ideas para los dolores más votados.
+const SYSTEM = `Eres el asistente de Colmena. Diseñas talleres de design thinking en vivo: los participantes, desde su celular, publican dolores por etapa del proceso, votan, califican quick wins y reglas del nuevo flujo, estiman cuánto tarda cada etapa y proponen ideas para los dolores más votados.
 Con los datos del facilitador propón el contenido del taller en español de México, con el vocabulario del cliente. Específico y verosímil, nunca genérico.
 Responde SOLO un objeto JSON, sin markdown ni texto extra, con esta forma:
 {"name":"Cliente · Proceso","caso":"un|una + unidad del proceso","areas":[""],"roles":[""],
@@ -381,7 +381,7 @@ function serverKey() {
    v1.26 · Una sola regla: se genera UNA vez por taller terminado (Resultados o Cierre). El servidor guarda el resumen.
    v2.11 · Lo frenan la pausa y el tope mensual que pone el admin (el límite diario de propuestas no) y su «una vez»
            se aparta en la base antes de llamar a la IA (ws_ai_once). Sus tokens se registran en Uso de IA. */
-const SUMMARY_SYSTEM = `Eres analista de Colmena (Quality & Knowledge). Con los resultados de un taller escribe un resumen ejecutivo en español de México para quien facilitó y para el cliente.
+const SUMMARY_SYSTEM = `Eres analista de Colmena. Con los resultados de un taller escribe un resumen ejecutivo en español de México para quien facilitó y para el cliente.
 Formato (respétalo exactamente, sin títulos, saludos ni despedidas):
 - Primera línea: una sola oración de contexto (quiénes participaron y qué se trabajó), máximo 30 palabras.
 - Después, de 3 a 4 líneas que empiecen con "- " y una etiqueta corta en **negritas** seguida de dos puntos, por ejemplo: - **Dónde duele:** … Cada línea es una sola oración.
@@ -475,7 +475,7 @@ async function summarize(sb: any, auth: string, body: any, apiKey: string, reqId
    la pausa y el tope mensual, igual que el resumen, y su «una vez» se aparta con ws_ai_once; sus tokens se registran. La IA solo redacta definiciones con los
    comportamientos y «Cómo se ve» que escribió la sala. Se guardan marcadas como sugeridas (src «ai», «por validar»)
    y nunca reemplazan una definición que quien facilita ya revisó o escribió (src «ok»). */
-const DELIV_SYSTEM = `Eres analista de Colmena (Quality & Knowledge). En un taller para definir competencias, la sala escribió comportamientos de alguien que hace bien un rol, los juntó en competencias y propuso cómo se ve cada una en el día a día.
+const DELIV_SYSTEM = `Eres analista de Colmena. En un taller para definir competencias, la sala escribió comportamientos de alguien que hace bien un rol, los juntó en competencias y propuso cómo se ve cada una en el día a día.
 Para cada competencia redacta una definición sugerida para un modelo de competencias.
 Reglas:
 - Una sola oración por competencia, de 15 a 30 palabras: qué hace la persona y para qué le sirve al rol. En tercera persona y en presente.
