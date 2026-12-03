@@ -892,3 +892,15 @@ No hay funciones que desplegar. La página nueva también funciona si el SQL tod
 **Pruebas:** base de datos 70/70 en un Postgres local que simula Supabase; `setup.sql` arma la misma base que el camino de producción y se puede volver a correr sin cambiar nada; las 16 migraciones anteriores se detienen solas; dos votos o dos apoyos al mismo tiempo ya no rebasan el tope (`python3 pruebas/sql/probar_sql.py`). Arreglos del creador 36/36 en computadora y celular; «Terminé» sin conexión, < y > en el perfil y herramientas por etapa 14/14; crear cada tipo 92/92 (computadora y celular); creador v1.28 22/22; consola 35/35; celular 14/14; copia de prueba 8/8; cambiar de tipo no crea el anterior; seguridad: 0 ejecuciones en las pruebas del revisor; accesibilidad (axe, WCAG 2 AA): 0 problemas en 40 pantallas, claro y oscuro, 1440 y 390 px. Palabras del sistema visibles al crear: de 45 a 0.
 
 Carpeta: raíz = v2.2; `versiones/v2.0.1` conserva la última copia archivada anterior.
+
+## v2.14 a v2.16 · Votación y herramientas del tablero, y Crear taller con una sola pregunta (3 dic 2026)
+
+**v2.14 · Votación en un Muro.** Con un Muro en vivo, el panel ofrece «Voten lo más importante»: 1, 2, 3 o 5 votos por persona. La sala vota desde su celular o computadora (uno por tarjeta, puede cambiarlos mientras siga abierta); cada tarjeta del tablero muestra sus votos y la más votada se marca en miel. Resultados las ordena por votos. Sin cambios en la base: los votos viajan en `ws_board_answers.data.votes`.
+
+**v2.15 · Herramientas en vivo.** Temporizador por reto (1, 2, 3, 5 o 10 min; la sala ve la cuenta regresiva y al llegar a cero el reto sigue abierto), ocultar y revelar las tarjetas que escribe la sala en un Muro (se ven borrosas en el tablero; abrir la votación las revela) y descarga de Resultados en Excel y PDF, sin nombres.
+
+**v2.16 · Crear taller.** La primera pantalla ya no es el abanico de tipos: es una sola pregunta, «¿Qué quieres lograr con tu grupo?». Colmena elige la dinámica (reglas propias y, si dudan, la IA con una palabra: acción `route` de `suggest-workshop`, ~150 tokens), arma el plan y lleva directo a revisar. En la revisión el nombre del taller y la dinámica elegida están a la vista y se cambian ahí. El tablero libre, elegir el tipo a mano y duplicar un taller anterior quedan como «Otros caminos». Además, un taller se puede renombrar siempre desde su menú («Cambiar nombre»), también en curso o terminado.
+
+**Instalación de la v2.16:** corre `migracion-v2-16-renombrar.sql` (saca el nombre del candado de configuración; al final: `candado = 1 · version = 2.16.0`), vuelve a desplegar la función `suggest-workshop` y sube la app.
+
+**Pruebas:** `voto214.js`, `herr215.js` y `crear216.js` (navegador) y `test-v2-16.sql` (base); `bash pruebas/correr.sh` → TODO OK.
