@@ -140,7 +140,7 @@ function mailHTML(o: { kicker: string; title: string; body: string; label: strin
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF3F9" style="background:#EEF3F9;"><tr><td align="center" style="padding:32px 12px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:16px;border-collapse:separate;">
     <tr><td height="6" bgcolor="#278FD8" style="height:6px;line-height:6px;font-size:0;background:#278FD8;border-radius:16px 16px 0 0;">&nbsp;</td></tr>
-    <tr><td align="center" style="padding:30px 40px 4px 40px;"><img src="${SITE}email/colmena-qk.png" width="140" alt="Colmena + Quality &amp; Knowledge" style="display:block;width:140px;height:auto;border:0;"></td></tr>
+    <tr><td align="center" style="padding:30px 40px 4px 40px;"><img src="${SITE}email/colmena.png" width="64" alt="Colmena" style="display:block;width:64px;height:auto;border:0;"></td></tr>
     <tr><td align="center" style="${F}padding:14px 40px 0 40px;font-size:12px;font-weight:800;letter-spacing:2px;color:#1B6FAE;text-transform:uppercase;">${esc(o.kicker)}</td></tr>
     <tr><td align="center" style="${F}padding:10px 40px 0 40px;font-size:24px;line-height:31px;font-weight:800;color:#01133B;">${esc(o.title)}</td></tr>
     <tr><td align="center" style="${F}padding:12px 48px 0 48px;font-size:15px;line-height:24px;color:#46536E;">${o.first ? `Hola ${esc(o.first)},<br>` : ""}${o.body}</td></tr>
@@ -150,15 +150,15 @@ function mailHTML(o: { kicker: string; title: string; body: string; label: strin
       </td></tr></table></td></tr>
     <tr><td align="center" style="${F}padding:6px 40px 30px 40px;font-size:12.5px;line-height:19px;color:#616D87;">${o.foot}</td></tr>
   </table>
-  <p style="${F}font-size:11.5px;color:#8A94A8;margin:18px 0 0;">Colmena · Quality &amp; Knowledge</p>
+  <p style="${F}font-size:11.5px;color:#8A94A8;margin:18px 0 0;">Colmena · Powered by Christian Gonzalez</p>
 </td></tr></table></body></html>`;
-  const text = `${o.first ? "Hola " + o.first + ",\n\n" : ""}${o.title}\n\n${o.body.replace(/<[^>]+>/g, "")}\n\n${o.label}: ${o.url}\n\n${o.foot.replace(/<[^>]+>/g, "")}\n\n— Colmena · Quality & Knowledge`;
+  const text = `${o.first ? "Hola " + o.first + ",\n\n" : ""}${o.title}\n\n${o.body.replace(/<[^>]+>/g, "")}\n\n${o.label}: ${o.url}\n\n${o.foot.replace(/<[^>]+>/g, "")}\n\n— Colmena · Powered by Christian Gonzalez`;
   return { html, text };
 }
 
 async function sendMail(to: string, subject: string, html: string, text: string) {
   const apiKey = Deno.env.get("RESEND_API_KEY"), user = Deno.env.get("SMTP_USER"), pass = Deno.env.get("SMTP_PASS");
-  const from = Deno.env.get("INVITE_FROM") || (user ? `Colmena · Quality & Knowledge <${user}>` : "");
+  const from = Deno.env.get("INVITE_FROM") || (user ? `Colmena <${user}>` : "");
   if (apiKey) {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [to], subject, html, text }) });
@@ -385,8 +385,8 @@ Deno.serve(async (req) => {
     }
     if (!deleted) {
       return json(500, { deleted: false, left_team: true, retry: true, error: onlyAccount
-        ? "No pudimos borrar tu cuenta. Intenta de nuevo en unos minutos; si sigue igual, escribe a admonrh@qacg.com."
-        : "Ya saliste del equipo, pero no pudimos borrar tu cuenta. Vuelve a tocar «Eliminar mi cuenta» en unos minutos; si sigue igual, escribe a admonrh@qacg.com." });
+        ? "No pudimos borrar tu cuenta. Intenta de nuevo en unos minutos; si sigue igual, escribe a hola@chriswaters.com.mx."
+        : "Ya saliste del equipo, pero no pudimos borrar tu cuenta. Vuelve a tocar «Eliminar mi cuenta» en unos minutos; si sigue igual, escribe a hola@chriswaters.com.mx." });
     }
     // 4) Correo de confirmación, solo ahora que la cuenta ya no existe (si no sale, la baja ya está hecha)
     try {
@@ -395,7 +395,7 @@ Deno.serve(async (req) => {
       const m = mailHTML({ kicker: "Tu cuenta", title: "Eliminamos tu cuenta de Colmena", first: firstName(r.nombre),
         body: `Tu cuenta, tu acceso y tus datos de perfil se borraron.${quien} Gracias por usar Colmena.`,
         label: "Ir a Colmena", url: SITE.replace(/app\/$/, ""),
-        foot: "Si no fuiste tú, escríbenos de inmediato a admonrh@qacg.com." });
+        foot: "Si no fuiste tú, escríbenos de inmediato a hola@chriswaters.com.mx." });
       await sendMail(email, "Eliminamos tu cuenta de Colmena", m.html, m.text);
     } catch (e) { console.error("self-delete: correo de confirmación", e); }
     await sb.from("ws_auth_mail_log").delete().eq("email", email);
