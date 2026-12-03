@@ -238,6 +238,7 @@ async function handle(req: Request, t0: number, reqId: string): Promise<Response
 
   if (body.ping) return json(200, { enabled: !!apiKey, model: apiKey ? MODEL : null });
   if (!apiKey) return json(501, { error: "La IA no está disponible por ahora. Puedes armar el taller a mano con lo que escribiste." });
+  if (body.action === "route") return await route(sb, body, apiKey, reqId, t0);
   if (body.action === "summary") return await summarize(sb, auth, body, apiKey, reqId, t0);
   if (body.action === "deliverable") return await deliverable(sb, auth, body, apiKey, reqId, t0);
 
@@ -327,6 +328,52 @@ async function handle(req: Request, t0: number, reqId: string): Promise<Response
   } finally {
     // v1.21 · Guardar los tokens (aunque la propuesta no haya salido bien: también se cobraron)
     await finishLog(logId, reqId, { tin: Number(usage?.input_tokens) || 0, tout: Number(usage?.output_tokens) || 0, ok: !!draft });
+  }
+}
+
+/* v2.16 · Elegir la dinámica: quien crea un taller cuenta con sus palabras qué quiere lograr y la IA dice cuál de los
+   cinco tipos le conviene (una sola palabra: gasta ~150 tokens). La página solo la llama cuando sus propias reglas no
+   alcanzan para decidir. Cuenta en Uso de IA y respeta la pausa y los topes (ws_ai_begin). */
+const ROUTE_KINDS = ["dt", "comp", "diag", "ideas", "retro"];
+const ROUTE_SYSTEM = `Clasificas lo que una persona quiere lograr con un taller en vivo con su grupo. Responde SOLO una palabra de esta lista, sin nada más:
+dt = encontrar qué estorba o duele en un proceso o flujo de trabajo y acordar cómo mejorarlo
+comp = definir qué hace bien una persona en un rol o puesto (competencias, perfil)
+diag = entender una situación de hoy: qué funciona y qué no (equipo, área, servicio, clima)
+ideas = generar ideas o soluciones para un reto y elegir las mejores
+retro = revisar un periodo o proyecto que ya pasó y acordar acciones
+Si dudas, responde diag.`;
+// deno-lint-ignore no-explicit-any
+async function route(sb: any, body: any, apiKey: string, reqId: string, t0: number) {
+  const text = cut(body.text, 400);
+  if (text.length < 8) return json(400, { error: "Cuéntanos un poco más de lo que quieres lograr." });
+  const beg = await callRpc(sb, "ws_ai_begin", 0, reqId, { p_kind: "propuesta", p_draft: null, p_label: cut("Elegir dinámica · " + text, 160) });
+  if (beg.error) {
+    if (beg.transient) return json(503, { error: MSG_RETRY, retry: true, req: reqId });
+    return json(403, { error: MSG_DENIED, req: reqId });
+  }
+  const b = (beg.data || {}) as { ok?: boolean; reason?: string; id?: number };
+  if (!b.ok) return json(b.reason === "paused" ? 403 : 429, { error: "La IA no está disponible para tu cuenta en este momento.", ai: b.reason || "denied" });
+  const logId = Number(b.id) || null;
+  // deno-lint-ignore no-explicit-any
+  let usage: any = null, kind = "";
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 6, temperature: 0, system: ROUTE_SYSTEM, messages: [{ role: "user", content: text }] }),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!r.ok) { logErr({ req: reqId, route: r.status, body: (await r.text()).slice(0, 200) }); return json(502, { error: MSG_FAIL, req: reqId }); }
+    const out = await r.json(); usage = out?.usage || null;
+    const said = (out?.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("").toLowerCase();
+    kind = ROUTE_KINDS.find((k) => new RegExp("\\b" + k + "\\b").test(said)) || "";
+    if (!kind) return json(502, { error: MSG_FAIL, req: reqId });
+    return json(200, { kind, model: MODEL, usage });
+  } catch (e) {
+    logErr({ req: reqId, route: "fetch", ms: Date.now() - t0, message: String((e as Error)?.message || e).slice(0, 200) });
+    return json(504, { error: "La IA tardó demasiado en responder.", retry: true, req: reqId });
+  } finally {
+    await finishLog(logId, reqId, { tin: Number(usage?.input_tokens) || 0, tout: Number(usage?.output_tokens) || 0, ok: !!kind });
   }
 }
 
