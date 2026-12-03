@@ -5,7 +5,7 @@
 //   A) Gmail u otro SMTP:  SMTP_USER = tu@gmail.com · SMTP_PASS = contraseña de aplicación (16 letras)
 //                          (opcionales: SMTP_HOST = smtp.gmail.com · SMTP_PORT = 465)
 //   B) Resend (dominio propio verificado): RESEND_API_KEY = re_xxx…  → si existe, tiene prioridad
-//   INVITE_FROM = Colmena · Quality & Knowledge <correo@remitente>   (con Gmail debe ser el mismo SMTP_USER)
+//   INVITE_FROM = Colmena <correo@remitente>   (con Gmail debe ser el mismo SMTP_USER)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const smtpUser = Deno.env.get("SMTP_USER");
   const smtpPass = Deno.env.get("SMTP_PASS");
-  const from = Deno.env.get("INVITE_FROM") || (smtpUser ? `Colmena · Quality & Knowledge <${smtpUser}>` : "");
+  const from = Deno.env.get("INVITE_FROM") || (smtpUser ? `Colmena <${smtpUser}>` : "");
   if (!apiKey && !(smtpUser && smtpPass)) return json(500, { error: "Falta configurar el envío en Supabase (SMTP_USER y SMTP_PASS, o RESEND_API_KEY)." });
   if (!from) return json(500, { error: "Falta configurar INVITE_FROM en Supabase" });
 
