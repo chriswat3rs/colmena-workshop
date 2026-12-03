@@ -3,12 +3,12 @@
 // La llama una tarea programada cada 5 minutos (pg_cron + pg_net) solo cuando hay correos pendientes.
 // Llamarla de más no hace daño: solo envía lo que ya está pendiente y a su destinatario legítimo.
 // Usa los mismos secretos que send-invite (SMTP_USER/SMTP_PASS o RESEND_API_KEY, INVITE_FROM).
-// Opcional: SITE_URL = https://tu-usuario.github.io/colmena-workshop/
+// SITE_URL = https://colmena.work/ (secreto en Supabase)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
-const SITE = (Deno.env.get("SITE_URL") || "https://chriswat3rs.github.io/colmena-workshop/").replace(/\/?$/, "/");
-const ORG = "Quality &amp; Knowledge";
+const SITE = (Deno.env.get("SITE_URL") || "https://colmena.work/").replace(/\/?$/, "/");
+const ORG = "Christian Gonzalez";
 const KICKER: Record<string, string> = {
   invite_accepted: "Tu equipo", role_changed: "Tu cuenta", reactivated: "Tu cuenta", retention: "Privacidad de datos",
 };
@@ -38,7 +38,7 @@ function render(n: Row) {
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#EEF3F9;">${esc(n.body || n.title)}</div>
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:16px;border-collapse:separate;">
     <tr><td height="6" bgcolor="#278FD8" style="height:6px;line-height:6px;font-size:0;background:#278FD8;border-radius:16px 16px 0 0;">&nbsp;</td></tr>
-    <tr><td align="center" style="padding:30px 40px 4px 40px;"><img src="${SITE}email/colmena-qk.png" width="140" alt="Colmena + ${ORG}" style="display:block;width:140px;height:auto;border:0;"></td></tr>
+    <tr><td align="center" style="padding:30px 40px 4px 40px;"><img src="${SITE}email/colmena.png" width="64" alt="Colmena" style="display:block;width:64px;height:auto;border:0;"></td></tr>
     <tr><td align="center" style="${F}padding:14px 40px 0 40px;font-size:12px;font-weight:800;letter-spacing:2px;color:#1B6FAE;text-transform:uppercase;">${esc(kicker)}</td></tr>
     <tr><td align="center" style="${F}padding:10px 40px 0 40px;font-size:24px;line-height:31px;font-weight:800;color:#01133B;">${esc(n.title)}</td></tr>
     ${n.body ? `<tr><td align="center" style="${F}padding:12px 48px 0 48px;font-size:15px;line-height:24px;color:#46536E;">${first ? `Hola ${esc(first)},<br>` : ""}${esc(n.body)}</td></tr>` : ""}
@@ -49,12 +49,12 @@ function render(n: Row) {
     </td></tr>
   </table>
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-    <tr><td align="center" style="${F}padding:24px 20px 6px 20px;font-size:11px;font-weight:700;letter-spacing:2px;color:#616D87;text-transform:uppercase;">Una plataforma de</td></tr>
-    <tr><td align="center" style="padding:4px 20px 10px 20px;"><img src="${SITE}email/quality-knowledge.png" width="140" alt="${ORG}" style="display:block;width:140px;height:auto;border:0;"></td></tr>
+    <tr><td align="center" style="${F}padding:24px 20px 6px 20px;font-size:11px;font-weight:700;letter-spacing:2px;color:#616D87;text-transform:uppercase;">Powered by</td></tr>
+    <tr><td align="center" style="${F}padding:0 20px 10px 20px;font-size:15px;font-weight:700;color:#01133B;">${ORG}</td></tr>
     <tr><td align="center" style="${F}padding:4px 30px 0 30px;font-size:11.5px;line-height:17px;color:#8A94A8;">Recibes este correo por los avisos de ${esc(PREF[n.type] || "Colmena")}. Puedes apagarlos en Colmena → tu perfil → Correos de avisos.</td></tr>
   </table>
 </td></tr></table></body></html>`;
-  const text = `${first ? "Hola " + first + ",\n\n" : ""}${n.title}\n\n${n.body || ""}\n\n${label}: ${url}\n\n— Colmena · Quality & Knowledge\nPuedes apagar estos correos en Colmena → tu perfil.`;
+  const text = `${first ? "Hola " + first + ",\n\n" : ""}${n.title}\n\n${n.body || ""}\n\n${label}: ${url}\n\n— Colmena · Powered by Christian Gonzalez\nPuedes apagar estos correos en Colmena → tu perfil.`;
   return { html, text };
 }
 
@@ -68,7 +68,7 @@ Deno.serve(async () => {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const smtpUser = Deno.env.get("SMTP_USER");
   const smtpPass = Deno.env.get("SMTP_PASS");
-  const from = Deno.env.get("INVITE_FROM") || (smtpUser ? `Colmena · Quality & Knowledge <${smtpUser}>` : "");
+  const from = Deno.env.get("INVITE_FROM") || (smtpUser ? `Colmena <${smtpUser}>` : "");
   if (!apiKey && !(smtpUser && smtpPass)) return Response.json({ error: "Sin método de envío configurado" }, { status: 500 });
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { persistSession: false } });
