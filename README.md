@@ -1,4 +1,4 @@
-# Colmena · Quality & Knowledge
+# Colmena
 
 > **Desde el 28 oct 2026: landing + app.** `colmena.work` es la landing de producto (`index.html` + `img/` en la raíz) y la app vive en **`colmena.work/app/`** (carpeta `app/`).
 > - Mismo dominio: quien ya inició sesión sigue dentro, y las passkeys siguen sirviendo.
@@ -18,7 +18,7 @@
 > - Landing: menú de hamburguesa cuando las secciones ya no caben en la barra, caja de Cloudflare visible arriba del botón del formulario y abejas que cruzan entre secciones al hacer scroll (con «reducir movimiento» se quedan quietas).
 > - Invitaciones: quien abría su invitación por segunda vez (la primera no terminó) veía «Email link is invalid or has expired». Corregido en `supabase/functions/account/index.ts`: vuelve a desplegar la función `account` si aún no lo hiciste.
 >
-> **29 oct 2026 · v2.5.3 · Términos y Aviso de privacidad.** `terminos.html` y `privacidad.html` en la raíz (colmena.work/terminos.html y colmena.work/privacidad.html), con ligas en el pie de la landing y un aviso de privacidad corto junto al formulario. Redactados con base en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de 2025; deben revisarse con el área legal de QK antes de darlos por definitivos. Si cambian proveedores, datos que se piden o plazos, actualiza también `privacidad.html`.
+> **29 oct 2026 · v2.5.3 · Términos y Aviso de privacidad.** `terminos.html` y `privacidad.html` en la raíz (colmena.work/terminos.html y colmena.work/privacidad.html), con ligas en el pie de la landing y un aviso de privacidad corto junto al formulario. Redactados con base en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de 2025; deben revisarse con un abogado antes de darlos por definitivos. Si cambian proveedores, datos que se piden o plazos, actualiza también `privacidad.html`.
 >
 > **29 oct 2026 · v2.5.4 · Eliminar mi cuenta.** Cada persona del equipo puede borrar su cuenta en **Ajustes → Eliminar mi cuenta** (contraseña + escribir ELIMINAR). Sus talleres pasan a quien la invitó o a la admin más antigua; la última admin no puede eliminarse. Para publicarlo, en este orden: (1) corre `migracion-v250-eliminar-cuenta.sql` en Supabase → SQL Editor, (2) despliega la función `account` con `supabase/functions/account/index.ts`, (3) sube `app/index.html` y `app/sw.js`. Detalle en «v2.5.4 · Eliminar mi cuenta».
 >
@@ -116,7 +116,7 @@ Herramienta propia para talleres en vivo: design thinking («Mejora de procesos�
 - **Otros tipos de taller (v2.0):** mismas fases, mismo celular y misma consola; cambian las palabras, las preguntas y lo que te llevas al final.
 - **Tú, como facilitador:** proyectas un **panel en vivo** con participantes, muro, ranking, tabla de quick wins, ideas por reto y un menú **Compartir** (Excel, CSV o PDF, por descarga o correo).
 
-**Identidad:** imagotipo y logotipo de Quality & Knowledge, colores corporativos (azul `#278FD8`, marino `#01133B`), Montserrat para lectura y Bricolage Grotesque para títulos. Usa iconos planos propios (glifos SVG sobre un fondo suave) para estados de ánimo e indicadores. Los avatares son animales, y la abeja de Colmena acompaña al imagotipo de Quality & Knowledge en la portada y en el QR.
+**Identidad:** colores (azul `#278FD8`, marino `#01133B`), Montserrat para lectura y Bricolage Grotesque para títulos. Usa iconos planos propios (glifos SVG sobre un fondo suave) para estados de ánimo e indicadores. Los avatares son animales, y la abeja de Colmena va en la portada y en el QR.
 
 Todo es **un solo archivo** (`index.html`) más una base de datos gratuita en Supabase, **con autenticación**: tu cuenta está protegida con segundo factor y cada participante solo accede a lo suyo.
 
@@ -178,7 +178,7 @@ Desde entonces, cada vez que entres te pedirá contraseña + código de tu app.
 ### 6. Invita a tus facilitadores (v1.5)
 
 1. En el panel, pestaña **Equipo** → **Invitar a alguien**: nombre (opcional), correo y rol (**Facilitador** o **Admin**) → **Crear invitación**.
-2. Al dar clic en **Crear y enviar invitación**, a la persona **le llega directo** un correo con diseño (Colmena + Quality & Knowledge) y el botón **Crear mi cuenta**. Lo envía la función `send-invite` por Resend (ver «Envío automático de invitaciones» abajo). Tienes **Vista previa**, **Reenviar** y **Copiar enlace**; si el envío falla, se abre **Enviarla yo desde mi correo** (copiar correo con diseño → abrir tu correo → pegar). El correo usa las imágenes de la carpeta `email/` del sitio publicado, así que esa carpeta debe estar en el repo.
+2. Al dar clic en **Crear y enviar invitación**, a la persona **le llega directo** un correo con diseño y el botón **Crear mi cuenta**. Lo envía la función `send-invite` por Resend (ver «Envío automático de invitaciones» abajo). Tienes **Vista previa**, **Reenviar** y **Copiar enlace**; si el envío falla, se abre **Enviarla yo desde mi correo** (copiar correo con diseño → abrir tu correo → pegar). El correo usa las imágenes de la carpeta `email/` del sitio publicado, así que esa carpeta debe estar en el repo.
 3. La persona abre el enlace, crea su contraseña con **ese mismo correo** y activa su verificación en dos pasos. Al terminar ya ve su panel.
 
 Cada invitación sirve **una sola vez**, **solo con ese correo** y **vence en 7 días**. Por seguridad el enlace se muestra solo al crearlo; si se pierde, crea otra (la nueva cancela la anterior). En **Invitaciones pendientes** puedes cancelarlas.
@@ -195,12 +195,12 @@ En **Todos los talleres** filtras por facilitador o buscas por nombre o código.
 ### 7. Envío automático de invitaciones (Resend, una sola vez, ~15 min)
 
 1. **Resend:** crea tu cuenta en [resend.com](https://resend.com) (gratis hasta 3,000 correos al mes).
-2. **Dominio:** Resend → **Domains → Add domain** con el dominio de QK (p. ej. `qacg.com`). Resend te da 3 registros (MX, TXT/SPF y DKIM): pídeselos a quien administra el DNS del dominio. Cuando salga **Verified**, ya puedes enviar a cualquier correo.
+2. **Dominio:** Resend → **Domains → Add domain** con tu dominio (p. ej. `chriswaters.com.mx`). Resend te da 3 registros (MX, TXT/SPF y DKIM): pídeselos a quien administra el DNS del dominio. Cuando salga **Verified**, ya puedes enviar a cualquier correo.
 3. **Llave:** Resend → **API Keys → Create API key** (permiso *Sending access*). Cópiala (empieza con `re_`).
 4. **Función en Supabase:** **Edge Functions → Deploy a new function → Via Editor**, nombre `send-invite`, pega todo `supabase/functions/send-invite/index.ts` y da **Deploy**. Deja activado **Verify JWT**.
 5. **Secretos:** **Edge Functions → Secrets → Add new secret**:
    - `RESEND_API_KEY` = la llave `re_…`
-   - `INVITE_FROM` = `Colmena · Quality & Knowledge <colmena@qacg.com>` (con tu dominio verificado)
+   - `INVITE_FROM` = `Colmena <hola@tu-dominio>` (con tu dominio verificado)
 6. Prueba: en **Equipo** invita a un correo tuyo. Debe decir «Invitación enviada».
 
 La función solo envía si quien la llama es **admin con segundo factor** y el destinatario tiene una **invitación vigente**: no sirve para mandar correos a cualquiera. Las respuestas al correo llegan a quien invitó (reply-to).
@@ -391,7 +391,7 @@ where user_id = (select id from auth.users where email = 'tu-correo@empresa.com'
 | `tools/arma_setup.py` | Arma `setup.sql` juntando la base y las migraciones en orden (`--guardias` pone la guardia a las archivadas). |
 | `pruebas/` | Pruebas de base de datos (`sql/probar_sql.py`) y de pantallas (`navegador/`); todas corren con `bash pruebas/correr.sh`. Las de versiones anteriores (incluidas las de seguridad) usan rutas de otra computadora y quedan en `antiguas/` como referencia. Ver `pruebas/LEEME.md`. |
 | `README.md` | Esta guía. |
-| `email/` | Logos del correo de invitación (Colmena + Quality & Knowledge). Se publican junto con `index.html`. |
+| `email/` | Logo del correo de invitación. Se publican junto con `index.html`. |
 | `supabase/functions/send-invite/index.ts` | Función que envía la invitación (Gmail o Resend). |
 | `supabase/functions/send-notifications/index.ts` | Función que envía los correos del centro de notificaciones. |
 | `manifest.json`, `sw.js`, `icons/` | App instalable (v1.10): manifiesto, service worker e íconos. |
@@ -555,7 +555,7 @@ Solo lo puede hacer un admin activo (con Face ID o código), nunca sobre su prop
 
 **Cómo funciona.** Un script en `<head>` pone la clase `dark` en `<html>` antes de pintar (no hay destello blanco) y ajusta el color de la barra del navegador (`theme-color`). Todo el color sale de tokens en `:root` (en claro valen lo mismo que antes, así que el modo claro no cambia) y `html.dark` los redefine: fondo `#0C1424` < tarjeta `#121C2F` < menús y diálogos `#18243B`, tinta `#E7ECF4`, azul de texto `#7CBDF3` y botón principal azul claro `#86C3F5` con texto marino. Con **Alto contraste** encima, `html.hc.dark` aclara aún más textos, líneas y acentos.
 
-**Lo que se queda en claro a propósito.** Los exportables (PDF y Excel), los correos de invitación, los códigos QR (siempre sobre placa blanca; en oscuro con margen extra para que el celular los lea) y el logo de Quality & Knowledge (sobre placa blanca porque sus letras son oscuras).
+**Lo que se queda en claro a propósito.** Los exportables (PDF y Excel), los correos de invitación, los códigos QR (siempre sobre placa blanca; en oscuro con margen extra para que el celular los lea).
 
 **Reglas para código nuevo.** No escribas colores fijos: usa un token (`--card`, `--elev`, `--ink-2`, `--line`, `--accent-strong`, `--ok-soft`/`--ok-ink`, `--warn-*`, `--danger-*`, `--on-primary`…). Si hace falta uno nuevo, decláralo en `:root` con su valor en claro y en `html.dark` con el de oscuro (y en `html.hc.dark` si es texto). Sombras y velos: `rgb(var(--sh) / .18)` y `rgb(var(--scrim) / .45)`. Texto sobre el botón principal: `var(--on-primary)`; sobre rellenos de acento: `var(--on-accent)`.
 
